@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FASTSKP - Fast Automated SIANITA Tool for SKP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7a4d'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E" />
+<style>
+  /* Gaya mengikuti shadcn/ui (tema default, zinc) dengan CSS biasa */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 10% 3.9%;
+    --radius: 0.5rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --card-foreground: 0 0% 98%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --secondary-foreground: 0 0% 98%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --accent: 240 3.7% 15.9%;
+      --accent-foreground: 0 0% 98%;
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+    }
+  }
+  * { box-sizing: border-box; border-color: hsl(var(--border)); }
+  body {
+    margin: 0;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; background: hsl(var(--muted)); padding: 2px 5px; border-radius: 4px; }
+  header { border-bottom: 1px solid hsl(var(--border)); padding: 24px; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  header p { margin: 4px 0 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
+  main { max-width: 860px; margin: 28px auto; padding: 0 24px 48px; display: grid; gap: 20px; }
+
+  .card { background: hsl(var(--card)); color: hsl(var(--card-foreground)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+  .card-h { padding: 20px 24px 0; }
+  .card-h h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .card-h p { color: hsl(var(--muted-foreground)); font-size: 13px; margin: 4px 0 0; }
+  .card-b { padding: 20px 24px 24px; }
+
+  button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 16px; border-radius: calc(var(--radius) - 2px);
+    font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+    border: 1px solid transparent; transition: background .15s, opacity .15s;
+    white-space: nowrap;
+  }
+  button:hover { opacity: .9; }
+  button:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring)); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.outline { background: hsl(var(--background)); color: hsl(var(--foreground)); border-color: hsl(var(--input)); }
+  button.outline:hover { background: hsl(var(--accent)); opacity: 1; }
+  button.destructive { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+
+  input[type=file] { font-size: 13px; color: hsl(var(--muted-foreground)); }
+  input[type=file]::file-selector-button {
+    font: inherit; font-size: 13px; margin-right: 10px; height: 32px; padding: 0 12px;
+    border-radius: calc(var(--radius) - 2px); border: 1px solid hsl(var(--input));
+    background: hsl(var(--background)); color: hsl(var(--foreground)); cursor: pointer;
+  }
+  input[type=file]::file-selector-button:hover { background: hsl(var(--accent)); }
+  input[type=checkbox] { accent-color: hsl(var(--primary)); width: 15px; height: 15px; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label.chk { font-size: 13px; display: flex; gap: 8px; align-items: center; color: hsl(var(--foreground)); cursor: pointer; }
+
+  pre.log {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: calc(var(--radius) - 2px);
+    background: hsl(var(--muted)); color: hsl(var(--muted-foreground));
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.6;
+    max-height: 260px; overflow: auto; white-space: pre-wrap;
+  }
+
+  .filecard { display: none; margin-top: 14px; border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) - 2px); padding: 14px 16px; }
+  .filecard.show { display: block; }
+  .filecard .name { font-weight: 500; font-size: 13px; word-break: break-all; display: flex; align-items: center; gap: 8px; }
+  .filecard .actions { margin-top: 12px; display: flex; gap: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+  th { height: 40px; padding: 0 8px; text-align: left; font-weight: 500; font-size: 12px; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
+  td { padding: 10px 8px; border-bottom: 1px solid hsl(var(--border)); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.urls { color: hsl(var(--muted-foreground)); font-size: 12px; word-break: break-all; }
+
+  .status { font-size: 13px; color: hsl(var(--muted-foreground)); margin-top: 10px; }
+  .status.err { color: hsl(var(--destructive)); }
+  .status.ok { color: hsl(142 71% 35%); }
+  .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 500; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
+
+  footer { border-top: 1px solid hsl(var(--border)); padding: 20px 24px; }
+  footer p { max-width: 860px; margin: 0 auto; font-size: 12px; color: hsl(var(--muted-foreground)); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>FASTSKP <span style="font-weight:400;color:hsl(var(--muted-foreground))">(Fast Automated SIANITA Tool for SKP)</span></h1>
+    <p>Ambil data dari SIANITA, unggah file bukti kinerja yang sudah diisi, lalu input otomatis.</p>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Ambil data -->
+  <section class="card">
+    <div class="card-h">
+      <h2>1. Ambil Data dari SIANITA</h2>
+      <p>Menjalankan <code>run_all.mjs</code> (login jika perlu &rarr; baca form realisasi &rarr; buat template Excel).</p>
+    </div>
+    <div class="card-b">
+      <button id="btnAmbil">Ambil Data</button>
+      <pre class="log" id="logAmbil" hidden></pre>
+      <div class="filecard" id="fileCard">
+        <div class="name"><span class="badge">xlsx</span><span id="fileName"></span></div>
+        <div class="actions">
+          <button id="btnSimpan">Simpan&hellip;</button>
+          <button class="outline" id="btnUnduh">Unduh</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Unggah bukti kinerja -->
+  <section class="card">
+    <div class="card-h">
+      <h2>2. Unggah File Bukti Kinerja</h2>
+      <p>File Excel template yang sudah diisi (sheet <b>Template Isian</b>). Disimpan ke folder <code>input_bukti_kinerja_otomatis\</code>.</p>
+    </div>
+    <div class="card-b">
+      <div class="row">
+        <input type="file" id="fileInput" accept=".xlsx" />
+        <button class="outline" id="btnUnggah">Unggah</button>
+      </div>
+      <div class="status" id="statusUnggah"></div>
+      <div id="tabelWrap"></div>
+    </div>
+  </section>
+
+  <!-- 3. Input otomatis -->
+  <section class="card">
+    <div class="card-h">
+      <h2>3. Input Otomatis Bukti Kinerja</h2>
+      <p>Menjalankan <code>input_realisasi.mjs</code> dengan file yang diunggah di atas.</p>
+    </div>
+    <div class="card-b">
+      <div class="row" style="margin-bottom:14px">
+        <label class="chk"><input type="checkbox" id="chkSubmit" /> Simpan ke SIANITA (tanpa ini hanya diisi, tidak disimpan)</label>
+      </div>
+      <button id="btnInput" disabled>Input Otomatis</button>
+      <pre class="log" id="logInput" hidden></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+let uploadedFile = null;
+let outputFile = null;
+let activeLog = null;
+let polling = false;
+
+const $ = (id) => document.getElementById(id);
+const logAmbil = $("logAmbil"), logInput = $("logInput");
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+function setBusy(busy) {
+  $("btnAmbil").disabled = busy;
+  $("btnInput").disabled = busy || !uploadedFile;
+  $("btnUnggah").disabled = busy;
+}
+
+async function startJob(path, body, logEl) {
+  activeLog = logEl;
+  logEl.hidden = false;
+  logEl.textContent = "Memulai...";
+  const r = await api(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body || {}),
+  });
+  if (r.error) { logEl.textContent = r.error; return; }
+  setBusy(true);
+  poll();
+}
+
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const j = await api("/api/job");
+    if (activeLog) activeLog.textContent = j.logs.join("");
+    if (j.outputFile) { outputFile = j.outputFile; showFile(); }
+    if (j.running) { setTimeout(poll, 2000); return; }
+    setBusy(false);
+    if (j.done && activeLog) {
+      const s = document.createElement("div");
+      s.className = "status " + (j.ok ? "ok" : "err");
+      s.textContent = j.ok ? "Selesai." : `Gagal: ${j.error || "lihat log"}`;
+      activeLog.after(s);
+    }
+  } catch (e) {
+    if (activeLog) activeLog.textContent += `\n${e.message}`;
+  } finally {
+    polling = false;
+  }
+}
+
+function showFile() {
+  if (!outputFile) return;
+  $("fileName").textContent = outputFile;
+  $("fileCard").classList.add("show");
+}
+
+async function fetchOutputBlob() {
+  const r = await fetch(`/api/file?name=${encodeURIComponent(outputFile)}`);
+  if (!r.ok) throw new Error("Gagal mengambil file.");
+  return { blob: await r.blob(), name: outputFile };
+}
+
+$("btnAmbil").onclick = () => startJob("/api/ambil-data", {}, logAmbil);
+
+$("btnUnduh").onclick = async () => {
+  if (!outputFile) return;
+  const { blob, name } = await fetchOutputBlob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$("btnSimpan").onclick = async () => {
+  if (!outputFile) return;
+  const { blob, name } = await fetchOutputBlob();
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: name,
+        types: [{ description: "Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }],
+      });
+      const w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+    } catch (e) {
+      if (e.name !== "AbortError") alert(e.message);
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+};
+
+function toBase64(u8) {
+  let s = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < u8.length; i += chunk) s += String.fromCharCode(...u8.subarray(i, i + chunk));
+  return btoa(s);
+}
+
+$("btnUnggah").onclick = async () => {
+  const f = $("fileInput").files[0];
+  const st = $("statusUnggah");
+  if (!f) { st.className = "status err"; st.textContent = "Pilih file .xlsx dulu."; return; }
+  st.className = "status"; st.textContent = "Mengunggah...";
+  try {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const j = await api("/api/upload", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: f.name, data: toBase64(buf) }),
+    });
+    uploadedFile = j.file;
+    st.className = "status ok";
+    st.textContent = `Tersimpan: ${j.file} (${Math.round((j.size || 0) / 1024)} KB)`;
+    renderEntries(j.entries || [], j.error);
+    $("btnInput").disabled = false;
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = e.message;
+  }
+};
+
+function renderEntries(entries, error) {
+  const wrap = $("tabelWrap");
+  if (error) { wrap.innerHTML = `<div class="status err">${error}</div>`; return; }
+  if (!entries.length) { wrap.innerHTML = `<div class="status">Tidak ada baris data terisi di sheet Template Isian.</div>`; return; }
+  const rows = entries.map((e) => `
+    <tr>
+      <td>${e.kegiatan}</td>
+      <td>${escapeHtml(e.uraian)}</td>
+      <td>${e.baris}</td>
+      <td>${escapeHtml(e.tgl)}</td>
+      <td>${escapeHtml(e.qty)}</td>
+      <td class="urls">${e.urls.length} URL${e.urls.length ? "<br>" + e.urls.map(escapeHtml).join("<br>") : ""}</td>
+    </tr>`).join("");
+  wrap.innerHTML = `<table>
+    <thead><tr><th>Kegiatan</th><th>Uraian</th><th>Baris</th><th>Tanggal</th><th>Kuantitas</th><th>Bukti Kinerja</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("btnInput").onclick = () => {
+  if (!uploadedFile) return;
+  startJob("/api/input-otomatis", { file: uploadedFile, submit: $("chkSubmit").checked }, logInput);
+};
+</script>
+
+<footer>
+  <p>&copy; 2026 FASTSKP. Created by I Gede Wahyu Pramartha</p>
+</footer>
+</body>
+</html>

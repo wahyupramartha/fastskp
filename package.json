@@ -1,0 +1,14 @@
+{
+  "name": "imissu-auto",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Otomasi input data ke iMISSU Udayana",
+  "scripts": {
+    "web": "node server.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}
