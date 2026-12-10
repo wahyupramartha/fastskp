@@ -35,10 +35,11 @@ Tidak ada dependensi dev.
 | File | Fungsi |
 |---|---|
 | `akun.mjs` | Helper penamaan profil & file per akun |
-| `login.mjs` | Buka iMISSU, login manual, simpan sesi per akun |
+| `login.mjs` | Buka IMISSU, login manual, simpan sesi per akun |
 | `modal_dump.mjs` | Baca form "Tambah Realisasi" tiap kegiatan -> `modals[-akun].json` |
 | `build_template.mjs` | Buat template Excel + preview HTML dari `modals[-akun].json` |
 | `run_all.mjs` | Jalankan `modal_dump` + `build_template` sekaligus |
+| `clear_cookies.mjs` | Hapus cookie sesi login akun (logout paksa) |
 | `input_realisasi.mjs` | Isi otomatis form Realisasi SKP dari template Excel yang sudah diisi |
 | `server.mjs` | Web server lokal (UI + API) |
 | `public/index.html` | Tampilan Web UI (branding FASTSKP) |
@@ -73,6 +74,15 @@ Tanpa nama akun, semua perintah memakai akun `default`.
 Nama file template berisi tanggal & waktu generate:
 `template_realisasi_skp_<ddMMyyyyHHmm>.xlsx`
 (contoh: `template_realisasi_skp_071220261600.xlsx`).
+
+Hapus cookie sesi akun (mis. ganti akun atau sesi bermasalah):
+
+```powershell
+node clear_cookies.mjs namaakun
+```
+
+Tanpa nama akun = akun `default`. Cookie dihapus, login berikutnya diminta ulang.
+Password tersimpan di profil browser tidak ikut dihapus.
 
 ## Template Excel
 
@@ -123,7 +133,9 @@ Tiga kartu:
 
 1. **1. Ambil Data dari SIANITA** &mdash; tombol **Ambil Data** menjalankan
    `run_all.mjs`; hasil template Excel muncul di bawah tombol dengan tombol
-   **Simpan** (pilih lokasi) / **Unduh**.
+   **Simpan** (pilih lokasi) / **Unduh**. Tombol **Hapus Cookie Akun**
+   menghapus cookie sesi login akun `default` (perlu login ulang), berguna
+   saat ganti akun atau sesi bermasalah.
 2. **2. Unggah File Bukti Kinerja** &mdash; tombol **Unggah** menyimpan file
    `.xlsx` yang sudah diisi ke `input_bukti_kinerja_otomatis\`, lalu data baris
    sheet Template Isian tampil di bawahnya.
@@ -148,6 +160,6 @@ berisi data kerja Anda sendiri.
 ## Keamanan
 
 - Script tidak membaca/menyimpan username atau password; login dilakukan manual
-  di browser dan dikirim langsung ke server iMISSU/SIANITA via HTTPS.
+  di browser dan dikirim langsung ke server IMISSU/SIANITA via HTTPS.
 - Tidak ada pengiriman data ke server pihak ketiga.
 - URL jaringan yang dipakai hanya `imissu.unud.ac.id` dan `sianita.unud.ac.id`.

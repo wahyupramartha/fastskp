@@ -14,6 +14,7 @@ const page = ctx.pages()[0] ?? (await ctx.newPage());
 
 const REALISASI = "https://sianita.unud.ac.id/skp2/realisasi";
 const onRealisasi = () => page.url().includes("/skp2/realisasi");
+const isLoginPage = () => /ServiceLoginAuth|\/login|signin/i.test(page.url());
 
 // Navigasi ke halaman realisasi dengan retry + fallback lewat menu.
 // Penyebab umum gagal: handshake SSO melempar ke /home atau page error.
@@ -26,6 +27,9 @@ async function gotoRealisasi(maxAttempts = 5) {
     await page.waitForTimeout(2000);
     if (onRealisasi()) return true;
 
+    // Sesi habis: halaman login SSO -> jangan retry, langsung minta login manual.
+    if (isLoginPage()) return false;
+
     // Fallback: buka /home lalu klik menu "SKP Realisasi".
     try {
       await page.goto("https://sianita.unud.ac.id/home", { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -37,6 +41,7 @@ async function gotoRealisasi(maxAttempts = 5) {
       }
     } catch {}
     if (onRealisasi()) return true;
+    if (isLoginPage()) return false;
     console.log(`Navigasi realisasi belum berhasil (percobaan ${a}/${maxAttempts}): ${page.url()}`);
     await page.waitForTimeout(2000);
   }

@@ -141,8 +141,12 @@
       <p>Menjalankan <code>run_all.mjs</code> (login jika perlu &rarr; baca form realisasi &rarr; buat template Excel).</p>
     </div>
     <div class="card-b">
-      <button id="btnAmbil">Ambil Data</button>
+      <div class="row">
+        <button id="btnAmbil">Ambil Data</button>
+        <button class="outline" id="btnHapusCookie" title="Hapus cookie sesi login akun default">Hapus Cookie Akun</button>
+      </div>
       <pre class="log" id="logAmbil" hidden></pre>
+      <pre class="log" id="logCookie" hidden></pre>
       <div class="filecard" id="fileCard">
         <div class="name"><span class="badge">xlsx</span><span id="fileName"></span></div>
         <div class="actions">
@@ -192,7 +196,7 @@ let activeLog = null;
 let polling = false;
 
 const $ = (id) => document.getElementById(id);
-const logAmbil = $("logAmbil"), logInput = $("logInput");
+const logAmbil = $("logAmbil"), logInput = $("logInput"), logCookie = $("logCookie");
 
 async function api(path, opts) {
   const r = await fetch(path, opts);
@@ -203,6 +207,7 @@ async function api(path, opts) {
 
 function setBusy(busy) {
   $("btnAmbil").disabled = busy;
+  $("btnHapusCookie").disabled = busy;
   $("btnInput").disabled = busy || !uploadedFile;
   $("btnUnggah").disabled = busy;
 }
@@ -256,6 +261,11 @@ async function fetchOutputBlob() {
 }
 
 $("btnAmbil").onclick = () => startJob("/api/ambil-data", {}, logAmbil);
+
+$("btnHapusCookie").onclick = () => {
+  if (!confirm("Hapus cookie sesi akun? Anda perlu login ulang di jendela browser.")) return;
+  startJob("/api/hapus-cookie", { akun: "default" }, logCookie);
+};
 
 $("btnUnduh").onclick = async () => {
   if (!outputFile) return;

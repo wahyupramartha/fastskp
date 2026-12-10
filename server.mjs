@@ -127,6 +127,13 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, startJob("input_realisasi.mjs", args));
     }
 
+    if (p === "/api/hapus-cookie" && req.method === "POST") {
+      const body = await readJson(req);
+      const akun = String(body.akun || "default");
+      if (!/^[a-zA-Z0-9_-]+$/.test(akun)) return json(res, 400, { error: "Nama akun tidak valid." });
+      return json(res, 200, startJob("clear_cookies.mjs", akun === "default" ? [] : [akun]));
+    }
+
     if (p === "/api/files") {
       const files = fs
         .readdirSync(FOLDER)
